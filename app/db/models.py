@@ -1,22 +1,21 @@
-import uuid 
+import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Numeric, String, func
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Numeric,
+    String,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.enums import AccountStatus
 
-class AccountStatus(StrEnum):
-    ACTIVE = "active"
-    CLOSED = "closed"
-
-class TransactionType(StrEnum):
-    DEPOSIT = "deposit"
-    WITHDRAWAL = "withdrawal"
-    TRANSFER_IN = "transfer_in"
-    TRANSFER_OUT = "transfer_out"
 
 class Customer(Base):
     __tablename__ = "customers"
