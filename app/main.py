@@ -8,6 +8,8 @@ from app.core.logging import setup_logging
 from app.core.middleware import RequestIDMiddleware
 from app.db.session import get_session
 
+from app.api.v1.router import api_router
+
 setup_logging(settings)
 app = FastAPI(title="Bank API", version="0.1.0")
 app.add_middleware(RequestIDMiddleware)
@@ -21,3 +23,5 @@ async def health():
 async def ready(session: AsyncSession = Depends(get_session)):
     await session.execute(text("SELECT 1"))
     return {"status": "ready"}
+
+app.include_router(api_router)

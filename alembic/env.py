@@ -12,8 +12,8 @@ from alembic import context
 config = context.config
 
 from app.core.config import settings
-from app.db.base import Base
 from app.db import models  # noqa: F401  (importing registers the tables on Base.metadata)
+from app.db.base import Base
 
 config.set_main_option("sqlalchemy.url", settings.database_url)
 

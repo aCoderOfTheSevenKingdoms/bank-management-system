@@ -5,7 +5,8 @@ Revises:
 Create Date: 2026-11-23 20:01:35.202733
 
 """
-from typing import Sequence, Union
+from typing import Union
+from collections.abc import Sequence
 
 from alembic import op
 import sqlalchemy as sa

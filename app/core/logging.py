@@ -3,7 +3,7 @@ from contextvars import ContextVar
 
 from app.core.config import Settings
 
-request_id_var = ContextVar[str] = ContextVar("request_id", default = "-")
+request_id_var: ContextVar[str] = ContextVar("request_id", default = "-")
 
 class RequestIDFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
@@ -12,7 +12,7 @@ class RequestIDFilter(logging.Filter):
 
 def setup_logging(settings: Settings) -> None:
     handler = logging.StreamHandler()
-    handler.addFilter(RequestIDFilter)
+    handler.addFilter(RequestIDFilter())
     handler.setFormatter(logging.Formatter(
         "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"
     ))    
