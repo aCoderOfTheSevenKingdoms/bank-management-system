@@ -1,9 +1,10 @@
-from typing import Any
+from typing import Any, ClassVar
 
 
 class AppError(Exception):
     code: str = "internal_error"
     status_code: int = 500
+    headers: ClassVar[dict[str, str] | None] = None
 
     def __init__(
         self,
@@ -12,6 +13,7 @@ class AppError(Exception):
         code: str | None = None,
         status_code: int | None = None,
         details: Any = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.message = message
@@ -20,6 +22,7 @@ class AppError(Exception):
             status_code if status_code is not None else type(self).status_code
         )
         self.details = details
+        self.headers = headers if headers is not None else type(self).headers
 
 
 class NotFoundError(AppError):
@@ -37,6 +40,7 @@ class InsufficientFundsError(AppError):
 class AuthenticationError(AppError):
     code = "auth_error"
     status_code = 401
+    headers: ClassVar[dict[str, str] | None] = {"WWW-Authenticate": "Bearer"}
 
 class PermissionDeniedError(AppError):
     code = "permission_denied"

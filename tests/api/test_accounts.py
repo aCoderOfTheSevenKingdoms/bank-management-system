@@ -85,11 +85,28 @@ async def test_get_malformed_account_number_returns_422(client):
 
 # ---------- GET /accounts (list) ----------
 
-async def test_list_pagination_envelope(client):
+async def test_list_without_admin_key_returns_403(client):
+    resp = await client.get(BASE)
+    assert resp.status_code == 403
+    assert "error" in resp.json()
+
+
+async def test_list_with_wrong_admin_key_returns_403(client):
+    resp = await client.get(BASE, headers={"X-Admin-Key": "wrong-admin-key"})
+    assert resp.status_code == 403
+    assert "error" in resp.json()
+
+
+async def test_list_with_admin_key_returns_200(client, admin_headers):
+    resp = await client.get(BASE, headers=admin_headers)
+    assert resp.status_code == 200
+
+
+async def test_list_pagination_envelope(client, admin_headers):
     for i in range(3):
         await create(client, email=f"user{i}@example.com")
 
-    resp = await client.get(BASE, params={"limit": 2, "offset": 0})
+    resp = await client.get(BASE, params={"limit": 2, "offset": 0}, headers=admin_headers)
     assert resp.status_code == 200
     body = resp.json()
     assert set(body) == {"items", "total", "limit", "offset"}
@@ -97,19 +114,20 @@ async def test_list_pagination_envelope(client):
     assert body["total"] == 3  # DB is rolled back per test, so exactly 3
 
 
-async def test_list_filters_by_status(client):
+async def test_list_filters_by_status(client, admin_headers):
     a = await create(client, email="a@example.com")
     await create(client, email="b@example.com")
     await client.delete(f"{BASE}/{a['account_number']}")  # balance 0 -> closes
 
-    closed = (await client.get(BASE, params={"status": "closed"})).json()
+    closed = (await client.get(BASE, params={"status": "closed"}, headers=admin_headers)).json()
     assert closed["total"] == 1
     assert closed["items"][0]["account_number"] == a["account_number"]
 
 
 @pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 101}, {"offset": -1}, {"status": "nope"}])
-async def test_list_bad_query_params_return_422(client, params):
-    assert (await client.get(BASE, params=params)).status_code == 422
+async def test_list_bad_query_params_return_422(client, params, admin_headers):
+    resp = await client.get(BASE, params=params, headers=admin_headers)
+    assert resp.status_code == 422
 
 
 # ---------- PATCH /accounts/{n} ----------

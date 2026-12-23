@@ -1,6 +1,7 @@
 from collections.abc import AsyncGenerator
 
 import pytest_asyncio
+import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from httpx import ASGITransport, AsyncClient
 
@@ -50,3 +51,7 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
     app.dependency_overrides.clear()            
+
+@pytest.fixture    
+def admin_headers():
+    return {"X-Admin-Key": settings.admin_api_key.get_secret_value()}

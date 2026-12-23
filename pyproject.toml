@@ -16,6 +16,8 @@ dependencies = [
     "alembic>=1.13",
     "httpx>=0.27",
     "argon2-cffi>=25.1.0",
+    "pyjwt>=2.15.1",
+    "tzdata>=2026.6",
 ]
 
 [project.optional-dependencies]

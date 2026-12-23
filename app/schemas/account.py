@@ -1,24 +1,19 @@
-import re
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated
 
 from pydantic import (
     BaseModel,
     ConfigDict,
     EmailStr,
-    SecretStr,
-    StringConstraints,
     field_serializer,
     field_validator,
-    model_validator
+    model_validator,
 )
 
 from app.enums import AccountStatus
-from app.schemas.types import Name
+from app.schemas.types import Name, Pin
 
 MIN_AGE = 18
-PIN_RE = re.compile(r"[0-9]{4}")
 
 def _years_ago(today: date, years: int) -> date:
     """Same calendar day `years` ago; Feb 29 falls back to Feb 28."""
@@ -33,7 +28,7 @@ class AccountCreate(BaseModel):
     name: Name
     date_of_birth: date
     email: EmailStr
-    pin: SecretStr
+    pin: Pin
 
     @field_validator('date_of_birth', mode="after")
     @classmethod
@@ -44,13 +39,6 @@ class AccountCreate(BaseModel):
         if dob > _years_ago(today, MIN_AGE):
             raise ValueError(f"must be at least {MIN_AGE} years old")
         return dob
-
-    @field_validator("pin", mode="after")
-    @classmethod
-    def validate_pin(cls, pin: SecretStr) -> SecretStr:
-        if not PIN_RE.fullmatch(pin.get_secret_value()):
-            raise ValueError("pin must be exactly 4 digits")
-        return pin
 
 class AccountUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid") # unknown fields -> 422
